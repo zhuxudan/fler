@@ -34,6 +34,7 @@ concurrency:
 env:
   FLER_NATIVE_VER: v1
   FLER_NATIVE_SHA: 79c25d84941456de18189f53eac0a052dfc971e4c6328d10adc67fc840ebff43
+  FLER_NATIVE_URL: https://github.com/myfler/fler/releases/download/native-libs-v1/fler-native-libs-v1.tar.xz
   ORG_GRADLE_JVMARGS: -Xmx4g -Dfile.encoding=UTF-8
 
 jobs:
@@ -84,6 +85,7 @@ jobs:
         env:
           FLER_NATIVE_VER: ${{ env.FLER_NATIVE_VER }}
           FLER_NATIVE_SHA: ${{ env.FLER_NATIVE_SHA }}
+          FLER_NATIVE_URL: https://github.com/myfler/fler/releases/download/native-libs-v1/fler-native-libs-v1.tar.xz
         run: bash scripts/prepare-native-libs.sh
 
       - name: Make gradlew executable
