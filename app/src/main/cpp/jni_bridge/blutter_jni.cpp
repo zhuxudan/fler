@@ -325,6 +325,11 @@ Java_com_ai_fler_core_jni_BlutterEngine_nativeBlutterAnalyze(
     sigaction(SIGABRT, &sa, &old_abrt);
     sigaction(SIGILL, &sa, &old_ill);
 
+    // 每次调用前重置崩溃标志（thread_local 跨调用保留，不清零会导致
+    // 本次正常分析因上次崩溃的残留值而误判为崩溃路径）。
+    crash_signo = 0;
+    crash_addr = 0;
+
     __android_log_print(ANDROID_LOG_INFO, TAG, "Calling blutter_analyze...");
 
     int ret;
@@ -394,7 +399,18 @@ Java_com_ai_fler_core_jni_BlutterEngine_nativeBlutterAnalyze(
         }
     }
 
-    dlclose(handle);
+    // v0.6.3 闪退修复：崩溃路径下跳过 dlclose。
+    // siglongjmp 从信号处理器跳回后，引擎内部 C++ 对象（Dart VM 静态状态、ICU 全局等）
+    // 处于损坏/未展开状态，dlclose 会触发静态析构 → 二次崩溃。而此处信号处理器
+    // 已在上方恢复为原 handler，二次崩溃无人兜底 → 进程闪退。
+    // 崩溃时保留 handle（进程内泄漏一个 so 句柄无害，分析本就是异常路径），
+    // 正常路径才 dlclose。
+    if (crash_signo == 0) {
+        dlclose(handle);
+    } else {
+        __android_log_print(ANDROID_LOG_WARN, TAG,
+            "崩溃路径(crash_signo=%d)，跳过 dlclose 以避免二次崩溃闪退", (int)crash_signo);
+    }
     env->ReleaseStringUTFChars(engineSoPath, engine_path);
     env->ReleaseStringUTFChars(soPath, so);
     env->ReleaseStringUTFChars(dbPath, db);
