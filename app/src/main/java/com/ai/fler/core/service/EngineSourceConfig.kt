@@ -23,13 +23,13 @@ class EngineSourceConfig @Inject constructor(
         private const val KEY_GITHUB_PROXY = "github_proxy"
 
         // 版本信息清单 JSON（稳定地址，永远指向 fler-dart main 分支的最新版本）
-        const val DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/myfler/fler-dart/main/manifest.json"
+        const val DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/zhuxudan/fler-dart/main/manifest.json"
 
         /** GitHub 加速默认前缀（可通过设置页修改/清空关闭）。 */
         const val DEFAULT_GITHUB_PROXY = "https://gh-proxy.com"
 
         /** 引擎包版本标识（随默认源升级时同步更新；未安装时作为 installedPackVersion 缺省回退）。 */
-        const val ENGINE_PACKAGE_VERSION = "v0.4.0"
+        const val ENGINE_PACKAGE_VERSION = "v0.7.0"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
